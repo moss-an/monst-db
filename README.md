@@ -82,11 +82,28 @@ npm run d1:apply-csv:local
 
 ※ `sql/monsters.csv` と `sql/from-csv.sql` は `.gitignore` 対象のため Git にはコミットされません。
 
-### 6. データ確認
+### 6. データ確認・行削除（remote）
+
+データ確認の例:
 
 ```bash
 npx wrangler d1 execute monst-db --remote --command="SELECT * FROM monsters WHERE name LIKE '%ルシ%';"
 ```
+
+リモート D1 の行を削除する例（`INSERT OR REPLACE` 運用ではシート側の行を削除しても D1 の行は残るため、不要レコードは明示的に削除します）:
+
+```bash
+# 指定した id の行を削除
+npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE id = 1;"
+
+# 複数 id をまとめて削除
+npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE id IN (1, 2, 3);"
+
+# 条件を指定して削除（例: 特定の name に一致する行）
+npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE name = 'テストモンスター';"
+```
+
+※ `WHERE` 句を付けずに `DELETE FROM monsters;` を実行すると全行削除になるため注意してください。削除後は `SELECT` で対象行が消えていることを確認します。
 
 ## コンテナの停止
 
