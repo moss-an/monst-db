@@ -31,8 +31,7 @@ jobs:
           node --experimental-strip-types scripts/fetch-sheet-csv.ts --out ./sql/monsters.csv
           npm run csv:to-sql
 
-      - name: Apply SQL to remote D1 (optional)
-        if: false
+      - name: Apply SQL to remote D1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
