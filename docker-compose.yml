@@ -1,0 +1,19 @@
+services:
+  wrangler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - node_modules:/workspace/node_modules
+      - wrangler_config:/root/.config/.wrangler
+    env_file:
+      - .env
+    stdin_open: true
+    tty: true
+    command: tail -f /dev/null
+
+volumes:
+  node_modules:
+  wrangler_config:

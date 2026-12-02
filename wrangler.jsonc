@@ -1,0 +1,11 @@
+{
+  "name": "monst-db-admin",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "monst_db",
+      "database_name": "monst-db",
+      "database_id": "ebb9c504-1d99-4a65-ae91-f71cf973d597"
+    }
+  ]
+}
