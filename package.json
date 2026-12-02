@@ -5,7 +5,12 @@
     "d1:init:local": "wrangler d1 execute monst-db --local --file=./sql/schema.sql",
     "d1:seed:local": "wrangler d1 execute monst-db --local --file=./sql/seed-sample.sql",
     "d1:init:remote": "wrangler d1 execute monst-db --remote --file=./sql/schema.sql",
-    "d1:seed:remote": "wrangler d1 execute monst-db --remote --file=./sql/seed-sample.sql"
+    "d1:seed:remote": "wrangler d1 execute monst-db --remote --file=./sql/seed-sample.sql",
+    "sheet:fetch": "node --experimental-strip-types scripts/fetch-sheet-csv.ts --out ./sql/monsters.csv",
+    "csv:to-sql": "node --experimental-strip-types scripts/csv-to-sql.ts",
+    "sheet:to-sql": "npm run sheet:fetch && npm run csv:to-sql",
+    "d1:apply-csv:local": "npm run csv:to-sql && wrangler d1 execute monst-db --local --file=./sql/from-csv.sql",
+    "d1:apply-csv:remote": "npm run csv:to-sql && wrangler d1 execute monst-db --remote --file=./sql/from-csv.sql"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
