@@ -13,6 +13,7 @@
     "d1:apply-csv:remote": "npm run csv:to-sql && wrangler d1 execute monst-db --remote --file=./sql/from-csv.sql"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "wrangler": "^4.0.0"
   }
 }
