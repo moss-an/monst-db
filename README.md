@@ -1,7 +1,6 @@
 # monst-db
 
 Cloudflare D1 上のモンスターステータスDB（`monst-db`）を作成・初期化・データ投入するための管理用リポジトリです。
-
 Docker 環境のみで `wrangler` コマンドを実行できます。
 
 本手順は、VS Code の Dev Containers を利用している前提で記載しています。
@@ -10,6 +9,8 @@ Docker 環境のみで `wrangler` コマンドを実行できます。
 
 ```text
 monst-db/
+├── .devcontainer/
+│   └── devcontainer.json
 ├── Dockerfile
 ├── docker-compose.yml
 ├── .env.example
@@ -35,15 +36,19 @@ cp .env.example .env
 - `CLOUDFLARE_API_TOKEN`: Cloudflare ダッシュボードで発行した API トークン（権限: `Account > D1 > Edit`）
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare ダッシュボードで確認できるアカウント ID
 
+※ `.env` は `.gitignore` 対象のため Git にはコミットされません。
+
 ### 2. Docker コンテナのビルド＆起動
 
-Dev Containers でコンテナをビルド、または以下コマンドを実行します。
+ホスト側（WSL 等）でコンテナをビルド・起動し、コンテナを開きます。
 
 ```bash
 docker compose up -d --build
 ```
 
-認証が通っているか確認します。
+※ 起動後に `.env` を編集した場合は `docker compose up -d --force-recreate` などで環境変数を再反映してください。
+
+コンテナ内ターミナルで認証が通っているか確認します。
 
 ```bash
 npx wrangler whoami
@@ -51,17 +56,18 @@ npx wrangler whoami
 
 ### 3. D1 データベースの作成
 
-Cloudflare 上に D1 データベース `monst-db` を作成します。
+コンテナ内ターミナルで D1 データベース `monst-db` を作成します。
 
 ```bash
 npx wrangler d1 create monst-db
 ```
 
-コマンド出力に表示される `database_id` をコピーし、`wrangler.jsonc` の `"database_id"` に貼り付けて保存します。（wrangler からインタラクティブに保存するか質問されるのでそちらでも可）
+対話プロンプトでは、バインディング名の指定や設定ファイルへの自動追記を聞かれます（ローカル開発でリモート接続にするかは基本 `N` 推奨）。
+コマンド出力に表示される `database_id` が `wrangler.jsonc` に反映されているか確認します。
 
 ### 4. テーブル作成・サンプルデータ投入
 
-まずはローカル環境で動作確認し、問題なければリモート（本番 D1）へ反映します。
+コンテナ内ターミナルで、まずはローカル環境で動作確認し、問題なければリモート（本番 D1）へ反映します。
 
 ```bash
 # ローカル D1 にテーブル作成・サンプル投入
@@ -73,6 +79,8 @@ npm run d1:init:remote
 npm run d1:seed:remote
 ```
 
+※ `remote` 実行時は確認プロンプト（`Y/n`）が表示される場合があるため、`Y` を入力して進めます。
+
 ### 5. データ確認
 
 ```bash
@@ -80,6 +88,8 @@ npx wrangler d1 execute monst-db --remote --command="SELECT * FROM monsters WHER
 ```
 
 ## コンテナの停止
+
+ホスト側ターミナルで実行します。
 
 ```bash
 docker compose down
