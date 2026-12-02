@@ -1,27 +1,12 @@
 # monst-db
 
 Cloudflare D1 上のモンスターステータスDB（`monst-db`）を作成・初期化・データ投入するための管理用リポジトリです。
+
+Google スプレッドシートに手入力したデータを、GitHub Actions から自動で取り込んで反映・更新する運用を前提としています。
+
 Docker 環境のみで `wrangler` コマンドを実行できます。
 
 本手順は、VS Code の Dev Containers を利用している前提で記載しています。
-
-## ディレクトリ構成
-
-```text
-monst-db/
-├── .devcontainer/
-│   └── devcontainer.json
-├── Dockerfile
-├── docker-compose.yml
-├── .env.example
-├── .gitignore
-├── package.json
-├── wrangler.jsonc
-├── README.md
-└── sql/
-    ├── schema.sql
-    └── seed-sample.sql
-```
 
 ## セットアップ手順
 
@@ -81,7 +66,23 @@ npm run d1:seed:remote
 
 ※ `remote` 実行時は確認プロンプト（`Y/n`）が表示される場合があるため、`Y` を入力して進めます。
 
-### 5. データ確認
+### 5. Google スプレッドシート連携（GitHub Actions）
+
+Google スプレッドシートにデータを書いておけば、GitHub Actions から自動で取り込んで SQL 化・DB 反映できます。
+
+- スプレッドシートは `id,name,sub_label,base_hp,base_atk,base_spd` の列構成にし、共有リンクで読める状態にしておきます。
+- GitHub リポジトリの Secrets に `SHEET_CSV_URL` を登録すると、定期実行や手動実行でスプレッドシートから最新データが取り込まれます。
+
+ローカルで手動テストしたいときは以下のコマンドが使えます。
+
+```bash
+SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/..." npm run sheet:to-sql
+npm run d1:apply-csv:local
+```
+
+※ `sql/monsters.csv` と `sql/from-csv.sql` は `.gitignore` 対象のため Git にはコミットされません。
+
+### 6. データ確認
 
 ```bash
 npx wrangler d1 execute monst-db --remote --command="SELECT * FROM monsters WHERE name LIKE '%ルシ%';"
