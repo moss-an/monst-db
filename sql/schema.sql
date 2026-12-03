@@ -1,6 +1,4 @@
-DROP TABLE IF EXISTS monsters;
-
-CREATE TABLE monsters (
+CREATE TABLE IF NOT EXISTS monsters (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   sub_label TEXT NOT NULL DEFAULT '',
@@ -9,4 +7,17 @@ CREATE TABLE monsters (
   base_spd REAL NOT NULL
 );
 
-CREATE INDEX idx_monsters_name ON monsters(name);
+CREATE INDEX IF NOT EXISTS idx_monsters_name ON monsters(name);
+
+CREATE TABLE IF NOT EXISTS status_shares (
+  id TEXT PRIMARY KEY,
+  schema_version INTEGER NOT NULL DEFAULT 1,
+  title TEXT NOT NULL DEFAULT '',
+  memo TEXT NOT NULL DEFAULT '',
+  payload_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_status_shares_expires_at
+  ON status_shares (expires_at);

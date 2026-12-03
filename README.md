@@ -1,8 +1,6 @@
 # monst-db
 
-Cloudflare D1 上のモンスターステータスDB（`monst-db`）を作成・初期化・データ投入するための管理用リポジトリです。
-
-Google スプレッドシートに手入力したデータを、GitHub Actions から自動で取り込んで反映・更新する運用を前提としています。
+Cloudflare D1 上のDB（`monst-db`）を作成・初期化・データ投入するための管理用リポジトリです。
 
 Docker 環境のみで `wrangler` コマンドを実行できます。
 
@@ -55,18 +53,21 @@ npx wrangler d1 create monst-db
 コンテナ内ターミナルで、まずはローカル環境で動作確認し、問題なければリモート（本番 D1）へ反映します。
 
 ```bash
-# ローカル D1 にテーブル作成・サンプル投入
+# ローカル D1 にテーブル一括作成（monsters / status_shares）・サンプル投入
 npm run d1:init:local
 npm run d1:seed:local
 
-# リモート（Cloudflare 本番 D1）にテーブル作成・サンプル投入
+# リモート（Cloudflare 本番 D1）にテーブル一括作成（monsters / status_shares）・サンプル投入
 npm run d1:init:remote
 npm run d1:seed:remote
 ```
 
+※ `sql/schema.sql` は `monsters` と `status_shares` の両方を `CREATE TABLE IF NOT EXISTS` で定義しているため、既存テーブルやデータを維持したまま一括適用できます。
 ※ `remote` 実行時は確認プロンプト（`Y/n`）が表示される場合があるため、`Y` を入力して進めます。
 
-### 5. Google スプレッドシート連携（GitHub Actions）
+## モンスターデータ運用（`monsters`）
+
+### Google スプレッドシート連携（GitHub Actions）
 
 Google スプレッドシートにデータを書いておけば、GitHub Actions から自動で取り込んで SQL 化・DB 反映できます。
 
@@ -82,7 +83,7 @@ npm run d1:apply-csv:local
 
 ※ `sql/monsters.csv` と `sql/from-csv.sql` は `.gitignore` 対象のため Git にはコミットされません。
 
-### 6. データ確認・行削除（remote）
+### データ確認・行削除（remote）
 
 データ確認の例:
 
@@ -104,6 +105,25 @@ npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE 
 ```
 
 ※ `WHERE` 句を付けずに `DELETE FROM monsters;` を実行すると全行削除になるため注意してください。削除後は `SELECT` で対象行が消えていることを確認します。
+
+## 共有URL機能（`status_shares`）
+
+ステータス計算ツールの共有条件データを保存する `status_shares` テーブルの管理手順です。
+
+- **有効期限とアクセス時の扱い**:
+  共有データの有効期限は `monst/` リポジトリ側で定義されています。期限切れデータは取得時に `404` として扱われます。
+- **定期クリーンアップ**:
+  GitHub Actions ワークフロー（`.github/workflows/cleanup-shares.yml`）で期限切れレコードを物理削除します。GitHub Actions 画面から手動実行も可能です。
+
+手動で期限切れ共有データを削除したいときは、以下のコマンドを使用します。
+
+```bash
+# ローカル D1 の期限切れ共有データを削除
+npm run d1:cleanup-shares:local
+
+# リモート D1 の期限切れ共有データを削除
+npm run d1:cleanup-shares:remote
+```
 
 ## コンテナの停止
 

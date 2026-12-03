@@ -6,6 +6,8 @@
     "d1:seed:local": "wrangler d1 execute monst-db --local --file=./sql/seed-sample.sql",
     "d1:init:remote": "wrangler d1 execute monst-db --remote --file=./sql/schema.sql",
     "d1:seed:remote": "wrangler d1 execute monst-db --remote --file=./sql/seed-sample.sql",
+    "d1:cleanup-shares:local": "wrangler d1 execute monst-db --local --file=./sql/cleanup-shares.sql",
+    "d1:cleanup-shares:remote": "wrangler d1 execute monst-db --remote --file=./sql/cleanup-shares.sql",
     "sheet:fetch": "node --experimental-strip-types scripts/fetch-sheet-csv.ts --out ./sql/monsters.csv",
     "csv:to-sql": "node --experimental-strip-types scripts/csv-to-sql.ts",
     "sheet:to-sql": "npm run sheet:fetch && npm run csv:to-sql",
