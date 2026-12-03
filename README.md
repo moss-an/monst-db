@@ -110,8 +110,11 @@ npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE 
 ステータス計算ツールの共有条件データを保存する `status_shares` テーブルの管理手順です。
 
 - **有効期限とアクセス時の扱い**:
+
   共有データの有効期限は `monst/` リポジトリ側で定義されています。期限切れデータは取得時に `404` として扱われます。
+
 - **定期クリーンアップ**:
+
   GitHub Actions ワークフロー（`.github/workflows/cleanup-shares.yml`）で期限切れレコードを物理削除します。GitHub Actions 画面から手動実行も可能です。
 
 手動で期限切れ共有データを削除したいときは、以下のコマンドを使用します。
