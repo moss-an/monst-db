@@ -53,16 +53,15 @@ npx wrangler d1 create monst-db
 コンテナ内ターミナルで、まずはローカル環境で動作確認し、問題なければリモート（本番 D1）へ反映します。
 
 ```bash
-# ローカル D1 にテーブル一括作成（monsters / status_shares）・サンプル投入
+# ローカル D1 にテーブル一括作成・サンプル投入
 npm run d1:init:local
 npm run d1:seed:local
 
-# リモート（Cloudflare 本番 D1）にテーブル一括作成（monsters / status_shares）・サンプル投入
+# リモート本番 D1 にテーブル一括作成・サンプル投入
 npm run d1:init:remote
 npm run d1:seed:remote
 ```
 
-※ `sql/schema.sql` は `monsters` と `status_shares` の両方を `CREATE TABLE IF NOT EXISTS` で定義しているため、既存テーブルやデータを維持したまま一括適用できます。
 ※ `remote` 実行時は確認プロンプト（`Y/n`）が表示される場合があるため、`Y` を入力して進めます。
 
 ## モンスターデータ運用（`monsters`）
