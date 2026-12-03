@@ -57,7 +57,7 @@ npx wrangler d1 create monst-db
 npm run d1:init:local
 npm run d1:seed:local
 
-# リモート本番 D1 にテーブル一括作成・サンプル投入
+# リモート D1 にテーブル一括作成・サンプル投入
 npm run d1:init:remote
 npm run d1:seed:remote
 ```
