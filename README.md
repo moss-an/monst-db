@@ -70,13 +70,15 @@ npm run d1:seed:remote
 
 Google スプレッドシートにデータを書いておけば、GitHub Actions から自動で取り込んで SQL 化・DB 反映できます。
 
-- スプレッドシートは `id,name,sub_label,base_hp,base_atk,base_spd` の列構成にし、共有リンクで読める状態にしておきます。
-- GitHub リポジトリの Secrets に `SHEET_CSV_URL` を登録すると、定期実行や手動実行でスプレッドシートから最新データが取り込まれます。
+1. Google Cloud コンソール（`https://console.cloud.google.com/`）でプロジェクトを選択/作成し、**Google Sheets API** を有効化します。
+2. 「IAM と管理」＞「サービスアカウント」からサービスアカウントを作成し、**JSON 鍵**を発行します（特別な IAM ロールは不要です）。
+3. スプレッドシート（`id,name,sub_label,base_hp,base_atk,base_spd` の列構成）は「制限付き」（共有リンク・ウェブ公開オフ）にし、自分は「編集者」、サービスアカウントのメールアドレスを**「閲覧者」**として共有します。
+4. GitHub リポジトリの Secrets に `GOOGLE_SERVICE_ACCOUNT_JSON`（JSON 鍵の全文）と `SHEET_ID` を登録すると、定期実行や手動実行で最新データが取り込まれます。
 
 ローカルで手動テストしたいときは以下のコマンドが使えます。
 
 ```bash
-SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/..." npm run sheet:to-sql
+GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}' SHEET_ID="your_spreadsheet_id" npm run sheet:to-sql
 npm run d1:apply-csv:local
 ```
 
