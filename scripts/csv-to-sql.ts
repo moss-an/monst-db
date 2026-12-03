@@ -49,12 +49,12 @@ function parseCsvLine(line: string): string[] {
 
 function parseCsvFile(csvPath: string): {
   rows: MonsterCsvRow[];
-  errors: string[];
+  skipped: string[];
 } {
   const raw = fs.readFileSync(csvPath, "utf8").replace(/^\uFEFF/, "");
   const lines = raw.split(/\r?\n/);
   const rows: MonsterCsvRow[] = [];
-  const errors: string[] = [];
+  const skipped: string[] = [];
   const seenIds = new Map<string, number>();
 
   for (let idx = 0; idx < lines.length; idx++) {
@@ -72,8 +72,8 @@ function parseCsvFile(csvPath: string): {
     }
 
     if (cols.length < 6) {
-      errors.push(
-        `${lineNumber}行目: 列数が不足しています（6列必要: id,name,sub_label,base_hp,base_atk,base_spd）`,
+      skipped.push(
+        `${lineNumber}行目: 列数が不足しているためスキップしました（6列必要: id,name,sub_label,base_hp,base_atk,base_spd）`,
       );
       continue;
     }
@@ -81,17 +81,25 @@ function parseCsvFile(csvPath: string): {
     const [id, name, subLabel, hpRaw, atkRaw, spdRaw] = cols;
 
     if (!id) {
-      errors.push(`${lineNumber}行目: id が空です`);
+      skipped.push(`${lineNumber}行目: id が空のためスキップしました`);
       continue;
     }
     if (!name) {
-      errors.push(`${lineNumber}行目: name が空です`);
+      skipped.push(
+        `${lineNumber}行目 (id=${id}): name が空のためスキップしました`,
+      );
+      continue;
+    }
+    if (!hpRaw || !atkRaw || !spdRaw) {
+      skipped.push(
+        `${lineNumber}行目 (id=${id}, name=${name}): ステータスが空のためスキップしました`,
+      );
       continue;
     }
 
     if (seenIds.has(id)) {
-      errors.push(
-        `${lineNumber}行目: id "${id}" が ${seenIds.get(id)}行目と重複しています`,
+      skipped.push(
+        `${lineNumber}行目: id "${id}" が ${seenIds.get(id)}行目と重複しているためスキップしました`,
       );
       continue;
     }
@@ -105,18 +113,20 @@ function parseCsvFile(csvPath: string): {
     const baseSpd = Number(spdCleaned);
 
     if (!/^-?\d+$/.test(hpCleaned) || !Number.isSafeInteger(baseHp)) {
-      errors.push(`${lineNumber}行目: base_hp "${hpRaw}" は整数として不正です`);
+      skipped.push(
+        `${lineNumber}行目 (id=${id}, name=${name}): base_hp "${hpRaw}" が整数でないためスキップしました`,
+      );
       continue;
     }
     if (!/^-?\d+$/.test(atkCleaned) || !Number.isSafeInteger(baseAtk)) {
-      errors.push(
-        `${lineNumber}行目: base_atk "${atkRaw}" は整数として不正です`,
+      skipped.push(
+        `${lineNumber}行目 (id=${id}, name=${name}): base_atk "${atkRaw}" が整数でないためスキップしました`,
       );
       continue;
     }
     if (!/^-?\d+(?:\.\d+)?$/.test(spdCleaned) || !Number.isFinite(baseSpd)) {
-      errors.push(
-        `${lineNumber}行目: base_spd "${spdRaw}" は数値として不正です`,
+      skipped.push(
+        `${lineNumber}行目 (id=${id}, name=${name}): base_spd "${spdRaw}" が数値でないためスキップしました`,
       );
       continue;
     }
@@ -133,7 +143,7 @@ function parseCsvFile(csvPath: string): {
     });
   }
 
-  return { rows, errors };
+  return { rows, skipped };
 }
 
 function buildSql(rows: MonsterCsvRow[]): string {
@@ -175,20 +185,20 @@ function main() {
     return;
   }
 
-  const { rows, errors } = parseCsvFile(inputPath);
-  if (errors.length > 0) {
-    console.error("CSV の検証エラーが見つかりました:");
-    for (const err of errors) {
-      console.error(`  - ${err}`);
+  const { rows, skipped } = parseCsvFile(inputPath);
+  if (skipped.length > 0) {
+    console.warn("以下の行はスキップされました:");
+    for (const msg of skipped) {
+      console.warn(`  - ${msg}`);
     }
-    process.exitCode = 1;
-    return;
   }
 
   const sql = buildSql(rows);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, sql, "utf8");
-  console.info(`SQL を生成しました: ${outputPath} (${rows.length} 件)`);
+  console.info(
+    `SQL を生成しました: ${outputPath} (${rows.length} 件反映, ${skipped.length} 件スキップ)`,
+  );
 }
 
 main();
