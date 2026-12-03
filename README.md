@@ -134,3 +134,7 @@ npm run d1:cleanup-shares:remote
 ```bash
 docker compose down
 ```
+
+## ライセンス
+
+本プロジェクトのライセンスについては `LICENSE` ファイルをご確認ください。
