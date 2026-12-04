@@ -72,7 +72,7 @@ Google スプレッドシートにデータを書いておけば、GitHub Action
 
 1. Google Cloud コンソール（`https://console.cloud.google.com/`）でプロジェクトを選択/作成し、**Google Sheets API** を有効化します。
 2. 「IAM と管理」＞「サービスアカウント」からサービスアカウントを作成し、JSON 鍵を発行します（特別な IAM ロールは不要です）。
-3. スプレッドシート（`id,name,sub_label,base_hp,base_atk,base_spd` の列構成）は「制限付き」（共有リンク・ウェブ公開オフ）にし、自分は「編集者」、サービスアカウントのメールアドレスを「閲覧者」として共有します。
+3. スプレッドシート（`id,name,sub_label,base_hp,base_atk,base_spd,shot_skill,assist_skill` の列構成）は「制限付き」（共有リンク・ウェブ公開オフ）にし、自分は「編集者」、サービスアカウントのメールアドレスを「閲覧者」として共有します。
 4. GitHub リポジトリの Secrets に `GOOGLE_SERVICE_ACCOUNT_JSON`（JSON 鍵の全文）と `MONSTERS_SHEET_ID` を登録すると、定期実行や手動実行で最新データが取り込まれます。
 
 ローカルで手動テストしたいときは以下のコマンドが使えます。
@@ -106,6 +106,22 @@ npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE 
 ```
 
 ※ `WHERE` 句を付けずに `DELETE FROM monsters;` を実行すると全行削除になるため注意してください。削除後は `SELECT` で対象行が消えていることを確認します。
+
+### スキーマ変更時のテーブル削除・再作成
+
+`schema.sql` の列構成を変更した場合（例: `shot_skill` / `assist_skill` の追加時）は、既存テーブルを削除してから `d1:init` を再実行します。
+
+```bash
+# ローカル D1 のテーブル削除・再作成
+npx wrangler d1 execute monst-db --local --command="DROP TABLE IF EXISTS monsters;"
+npm run d1:init:local
+
+# リモート D1 のテーブル削除・再作成
+npx wrangler d1 execute monst-db --remote --command="DROP TABLE IF EXISTS monsters;"
+npm run d1:init:remote
+```
+
+※ `DROP TABLE` を実行すると対象テーブル内のデータはすべて削除されるため、実行前にスプレッドシート側に最新データがあることを確認してください。
 
 ## 共有URL機能（`status_shares`）
 
