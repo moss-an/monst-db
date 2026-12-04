@@ -9,6 +9,9 @@ interface MonsterCsvRow {
   baseHp: number;
   baseAtk: number;
   baseSpd: number;
+  shotSkill: string;
+  assistSkill: string;
+  updatedAt: string;
 }
 
 function sqlEscape(value: string): string {
@@ -71,14 +74,24 @@ function parseCsvFile(csvPath: string): {
       continue;
     }
 
-    if (cols.length < 6) {
+    if (cols.length < 9) {
       skipped.push(
-        `${lineNumber}行目: 列数が不足しているためスキップしました（6列必要: id,name,sub_label,base_hp,base_atk,base_spd）`,
+        `${lineNumber}行目: 列数が不足しているためスキップしました（9列必要: id,name,sub_label,base_hp,base_atk,base_spd,shot_skill,assist_skill,updated_at）`,
       );
       continue;
     }
 
-    const [id, name, subLabel, hpRaw, atkRaw, spdRaw] = cols;
+    const [
+      id,
+      name,
+      subLabel,
+      hpRaw,
+      atkRaw,
+      spdRaw,
+      shotSkill,
+      assistSkill,
+      updatedAt,
+    ] = cols;
 
     if (!id) {
       skipped.push(`${lineNumber}行目: id が空のためスキップしました`);
@@ -140,6 +153,9 @@ function parseCsvFile(csvPath: string): {
       baseHp,
       baseAtk,
       baseSpd,
+      shotSkill,
+      assistSkill,
+      updatedAt,
     });
   }
 
@@ -154,7 +170,7 @@ function buildSql(rows: MonsterCsvRow[]): string {
 
   for (const row of rows) {
     lines.push(
-      `INSERT OR REPLACE INTO monsters (id, name, sub_label, base_hp, base_atk, base_spd) VALUES ('${sqlEscape(row.id)}', '${sqlEscape(row.name)}', '${sqlEscape(row.subLabel)}', ${row.baseHp}, ${row.baseAtk}, ${row.baseSpd});`,
+      `INSERT OR REPLACE INTO monsters (id, name, sub_label, base_hp, base_atk, base_spd, shot_skill, assist_skill, updated_at) VALUES ('${sqlEscape(row.id)}', '${sqlEscape(row.name)}', '${sqlEscape(row.subLabel)}', ${row.baseHp}, ${row.baseAtk}, ${row.baseSpd}, '${sqlEscape(row.shotSkill)}', '${sqlEscape(row.assistSkill)}', '${sqlEscape(row.updatedAt)}');`,
     );
   }
 

@@ -28,7 +28,7 @@ jobs:
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           MONSTERS_SHEET_ID: ${{ secrets.MONSTERS_SHEET_ID }}
-          SHEET_RANGE: "A:F"
+          SHEET_RANGE: "A:I"
         run: |
           node --experimental-strip-types scripts/fetch-sheet-csv.ts --out ./sql/monsters.csv
           npm run csv:to-sql
