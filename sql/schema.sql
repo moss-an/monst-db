@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS monsters (
   base_atk INTEGER NOT NULL,
   base_spd REAL NOT NULL,
   shot_skill TEXT NOT NULL DEFAULT '',
-  assist_skill TEXT NOT NULL DEFAULT ''
+  assist_skill TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS idx_monsters_name ON monsters(name);
