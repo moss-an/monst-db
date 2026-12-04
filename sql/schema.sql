@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS monsters (
 );
 
 CREATE INDEX IF NOT EXISTS idx_monsters_name ON monsters(name);
+CREATE INDEX IF NOT EXISTS idx_monsters_shot_skill ON monsters(shot_skill);
+CREATE INDEX IF NOT EXISTS idx_monsters_assist_skill ON monsters(assist_skill);
 
 CREATE TABLE IF NOT EXISTS status_shares (
   id TEXT PRIMARY KEY,
