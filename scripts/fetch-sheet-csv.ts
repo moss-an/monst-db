@@ -17,7 +17,7 @@ interface ServiceAccountKey {
 function parseArgs(argv: string[]): CliOptions {
   let sheetUrlOrId =
     process.env.MONSTERS_SHEET_ID || process.env.SHEET_CSV_URL || "";
-  let range = process.env.SHEET_RANGE || "A:J";
+  let range = process.env.SHEET_RANGE || "A:K";
   let outPath = path.resolve("sql/monsters.csv");
 
   for (let i = 0; i < argv.length; i++) {
