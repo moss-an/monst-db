@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS monsters (
   base_hp INTEGER NOT NULL,
   base_atk INTEGER NOT NULL,
   base_spd REAL NOT NULL,
+  max_lv INTEGER NOT NULL DEFAULT 0,
   shot_skill TEXT NOT NULL DEFAULT '',
   assist_skill TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT ''

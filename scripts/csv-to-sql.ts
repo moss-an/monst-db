@@ -9,6 +9,7 @@ interface MonsterCsvRow {
   baseHp: number;
   baseAtk: number;
   baseSpd: number;
+  maxLv: number;
   shotSkill: string;
   assistSkill: string;
   updatedAt: string;
@@ -74,9 +75,9 @@ function parseCsvFile(csvPath: string): {
       continue;
     }
 
-    if (cols.length < 9) {
+    if (cols.length < 10) {
       skipped.push(
-        `${lineNumber}行目: 列数が不足しているためスキップしました（9列必要: id,name,sub_label,base_hp,base_atk,base_spd,shot_skill,assist_skill,updated_at）`,
+        `${lineNumber}行目: 列数が不足しているためスキップしました（10列必要: id,name,sub_label,base_hp,base_atk,base_spd,max_lv,shot_skill,assist_skill,updated_at）`,
       );
       continue;
     }
@@ -88,6 +89,7 @@ function parseCsvFile(csvPath: string): {
       hpRaw,
       atkRaw,
       spdRaw,
+      maxLvRaw,
       shotSkill,
       assistSkill,
       updatedAt,
@@ -109,6 +111,12 @@ function parseCsvFile(csvPath: string): {
       );
       continue;
     }
+    if (!maxLvRaw) {
+      skipped.push(
+        `${lineNumber}行目 (id=${id}, name=${name}): max_lv が空のためスキップしました`,
+      );
+      continue;
+    }
 
     if (seenIds.has(id)) {
       skipped.push(
@@ -120,10 +128,12 @@ function parseCsvFile(csvPath: string): {
     const hpCleaned = hpRaw.replace(/,/g, "");
     const atkCleaned = atkRaw.replace(/,/g, "");
     const spdCleaned = spdRaw.replace(/,/g, "");
+    const maxLvCleaned = maxLvRaw.replace(/,/g, "");
 
     const baseHp = Number(hpCleaned);
     const baseAtk = Number(atkCleaned);
     const baseSpd = Number(spdCleaned);
+    const maxLv = Number(maxLvCleaned);
 
     if (!/^-?\d+$/.test(hpCleaned) || !Number.isSafeInteger(baseHp)) {
       skipped.push(
@@ -143,6 +153,12 @@ function parseCsvFile(csvPath: string): {
       );
       continue;
     }
+    if (!/^-?\d+$/.test(maxLvCleaned) || !Number.isSafeInteger(maxLv)) {
+      skipped.push(
+        `${lineNumber}行目 (id=${id}, name=${name}): max_lv "${maxLvRaw}" が整数でないためスキップしました`,
+      );
+      continue;
+    }
 
     seenIds.set(id, lineNumber);
     rows.push({
@@ -153,6 +169,7 @@ function parseCsvFile(csvPath: string): {
       baseHp,
       baseAtk,
       baseSpd,
+      maxLv,
       shotSkill,
       assistSkill,
       updatedAt,
@@ -170,7 +187,7 @@ function buildSql(rows: MonsterCsvRow[]): string {
 
   for (const row of rows) {
     lines.push(
-      `INSERT OR REPLACE INTO monsters (id, name, sub_label, base_hp, base_atk, base_spd, shot_skill, assist_skill, updated_at) VALUES ('${sqlEscape(row.id)}', '${sqlEscape(row.name)}', '${sqlEscape(row.subLabel)}', ${row.baseHp}, ${row.baseAtk}, ${row.baseSpd}, '${sqlEscape(row.shotSkill)}', '${sqlEscape(row.assistSkill)}', '${sqlEscape(row.updatedAt)}');`,
+      `INSERT OR REPLACE INTO monsters (id, name, sub_label, base_hp, base_atk, base_spd, max_lv, shot_skill, assist_skill, updated_at) VALUES ('${sqlEscape(row.id)}', '${sqlEscape(row.name)}', '${sqlEscape(row.subLabel)}', ${row.baseHp}, ${row.baseAtk}, ${row.baseSpd}, ${row.maxLv}, '${sqlEscape(row.shotSkill)}', '${sqlEscape(row.assistSkill)}', '${sqlEscape(row.updatedAt)}');`,
     );
   }
 
