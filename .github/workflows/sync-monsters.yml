@@ -2,8 +2,9 @@ name: Sync Monsters from Google Sheets
 
 on:
   schedule:
-    # 毎日 03:00 JST (18:00 UTC) に実行
+    # 毎日2回実行
     - cron: "0 18 * * *"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
