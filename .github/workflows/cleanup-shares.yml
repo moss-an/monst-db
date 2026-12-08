@@ -2,7 +2,7 @@ name: Cleanup Expired Status Shares
 
 on:
   schedule:
-    # 毎月 1日 03:30 JST (18:30 UTC) に実行
+    # 毎月1日に1回実行
     - cron: "30 18 1 * *"
   workflow_dispatch:
 
