@@ -109,7 +109,7 @@ npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE 
 
 ### スキーマ変更時のテーブル削除・再作成
 
-`schema.sql` の列構成を変更した場合（例: `shot_skill` / `assist_skill` / `updated_at` の追加時）は、既存テーブルを削除してから `d1:init` を再実行します。
+`schema.sql` の列構成を変更した場合は、既存テーブルを削除してから `d1:init` を再実行します。
 
 ```bash
 # ローカル D1 のテーブル削除・再作成
