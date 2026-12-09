@@ -3,7 +3,7 @@ import path from "node:path";
 
 interface MonsterCsvRow {
   lineNumber: number;
-  id: string;
+  id: number;
   name: string;
   subLabel: string;
   baseHp: number;
@@ -60,7 +60,7 @@ function parseCsvFile(csvPath: string): {
   const lines = raw.split(/\r?\n/);
   const rows: MonsterCsvRow[] = [];
   const skipped: string[] = [];
-  const seenIds = new Map<string, number>();
+  const seenIds = new Map<number, number>();
 
   for (let idx = 0; idx < lines.length; idx++) {
     const lineNumber = idx + 1;
@@ -84,7 +84,7 @@ function parseCsvFile(csvPath: string): {
     }
 
     const [
-      id,
+      idRaw,
       name,
       subLabel,
       hpRaw,
@@ -97,10 +97,20 @@ function parseCsvFile(csvPath: string): {
       updatedAt,
     ] = cols;
 
-    if (!id) {
+    if (!idRaw) {
       skipped.push(`${lineNumber}行目: id が空のためスキップしました`);
       continue;
     }
+
+    const idCleaned = idRaw.replace(/,/g, "");
+    const id = Number(idCleaned);
+    if (!/^\d+$/.test(idCleaned) || !Number.isSafeInteger(id) || id <= 0) {
+      skipped.push(
+        `${lineNumber}行目: id "${idRaw}" が正の整数でないためスキップしました`,
+      );
+      continue;
+    }
+
     if (!name) {
       skipped.push(
         `${lineNumber}行目 (id=${id}): name が空のためスキップしました`,
@@ -122,7 +132,7 @@ function parseCsvFile(csvPath: string): {
 
     if (seenIds.has(id)) {
       skipped.push(
-        `${lineNumber}行目: id "${id}" が ${seenIds.get(id)}行目と重複しているためスキップしました`,
+        `${lineNumber}行目: id ${id} が ${seenIds.get(id)}行目と重複しているためスキップしました`,
       );
       continue;
     }
@@ -190,7 +200,7 @@ function buildSql(rows: MonsterCsvRow[]): string {
 
   for (const row of rows) {
     lines.push(
-      `INSERT OR REPLACE INTO monsters (id, name, sub_label, base_hp, base_atk, base_spd, battle_type, max_lv, shot_skill, assist_skill, updated_at) VALUES ('${sqlEscape(row.id)}', '${sqlEscape(row.name)}', '${sqlEscape(row.subLabel)}', ${row.baseHp}, ${row.baseAtk}, ${row.baseSpd}, '${sqlEscape(row.battleType)}', ${row.maxLv}, '${sqlEscape(row.shotSkill)}', '${sqlEscape(row.assistSkill)}', '${sqlEscape(row.updatedAt)}');`,
+      `INSERT OR REPLACE INTO monsters (id, name, sub_label, base_hp, base_atk, base_spd, battle_type, max_lv, shot_skill, assist_skill, updated_at) VALUES (${row.id}, '${sqlEscape(row.name)}', '${sqlEscape(row.subLabel)}', ${row.baseHp}, ${row.baseAtk}, ${row.baseSpd}, '${sqlEscape(row.battleType)}', ${row.maxLv}, '${sqlEscape(row.shotSkill)}', '${sqlEscape(row.assistSkill)}', '${sqlEscape(row.updatedAt)}');`,
     );
   }
 
