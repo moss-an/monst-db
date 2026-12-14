@@ -1,6 +1,17 @@
 {
   "name": "monst-db-admin",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  "triggers": {
+    "crons": [
+      "0 6,18 * * *",
+      "30 18 1 * *"
+    ]
+  },
+  "vars": {
+    "GITHUB_OWNER": "moss-an",
+    "GITHUB_REPO": "monst-db"
+  },
   "d1_databases": [
     {
       "binding": "monst_db",
