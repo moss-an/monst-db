@@ -17,8 +17,9 @@ CREATE INDEX IF NOT EXISTS idx_monsters_battle_type ON monsters(battle_type);
 CREATE INDEX IF NOT EXISTS idx_monsters_shot_skill ON monsters(shot_skill);
 CREATE INDEX IF NOT EXISTS idx_monsters_assist_skill ON monsters(assist_skill);
 
-CREATE TABLE IF NOT EXISTS status_shares (
+CREATE TABLE IF NOT EXISTS shares (
   id TEXT PRIMARY KEY,
+  tool TEXT NOT NULL,
   schema_version INTEGER NOT NULL DEFAULT 1,
   title TEXT NOT NULL DEFAULT '',
   memo TEXT NOT NULL DEFAULT '',
@@ -27,5 +28,8 @@ CREATE TABLE IF NOT EXISTS status_shares (
   expires_at INTEGER NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_status_shares_expires_at
-  ON status_shares (expires_at);
+CREATE INDEX IF NOT EXISTS idx_shares_expires_at
+  ON shares (expires_at);
+
+CREATE INDEX IF NOT EXISTS idx_shares_tool_expires_at
+  ON shares (tool, expires_at);

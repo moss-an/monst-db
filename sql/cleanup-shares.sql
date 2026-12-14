@@ -1,2 +1,2 @@
-DELETE FROM status_shares
+DELETE FROM shares
 WHERE expires_at <= (strftime('%s', 'now') * 1000);
