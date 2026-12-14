@@ -123,7 +123,7 @@ npm run d1:init:remote
 
 ※ `DROP TABLE` を実行すると対象テーブル内のデータはすべて削除されるため、実行前にスプレッドシート側に最新データがあることを確認してください。
 
-## 共有URL機能（`status_shares`）
+## ステータス計算\_共有URL機能（`status_shares`）
 
 ステータス計算ツールの共有条件データを保存する `status_shares` テーブルの管理手順です。
 
