@@ -16,7 +16,7 @@ Docker 環境のみで `wrangler` コマンドを実行できます。
 cp .env.example .env
 ```
 
-- `CLOUDFLARE_API_TOKEN`: Cloudflare ダッシュボードで発行した API トークン（権限: `Account > D1 > Edit`）
+- `CLOUDFLARE_API_TOKEN`: Cloudflare ダッシュボードで発行した API トークン（権限: `Account > D1 > Edit` など）
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare ダッシュボードで確認できるアカウント ID
 
 ※ `.env` は `.gitignore` 対象のため Git にはコミットされません。
@@ -68,12 +68,12 @@ npm run d1:seed:remote
 
 ### Google スプレッドシート連携（GitHub Actions）
 
-Google スプレッドシートにデータを書いておけば、GitHub Actions から自動で取り込んで SQL 化・DB 反映できます。
+Google スプレッドシートにデータを書いておけば、GitHub Actions から取り込んで SQL 化・DB 反映できます。
 
 1. Google Cloud コンソール（`https://console.cloud.google.com/`）でプロジェクトを選択/作成し、**Google Sheets API** を有効化します。
 2. 「IAM と管理」＞「サービスアカウント」からサービスアカウントを作成し、JSON 鍵を発行します（特別な IAM ロールは不要です）。
-3. スプレッドシート（`id,name,sub_label,base_hp,base_atk,base_spd,battle_type,max_lv,shot_skill,assist_skill,updated_at` の列構成）は「制限付き」（共有リンク・ウェブ公開オフ）にし、自分は「編集者」、サービスアカウントのメールアドレスを「閲覧者」として共有します。
-4. GitHub リポジトリの Secrets に `GOOGLE_SERVICE_ACCOUNT_JSON`（JSON 鍵の全文）と `MONSTERS_SHEET_ID` を登録すると、定期実行や手動実行で最新データが取り込まれます。
+3. スプレッドシート（`id,name,sub_label,base_hp,base_atk,base_spd,battle_type,max_lv,shot_skill,assist_skill,updated_at` の列構成）は「制限付き」にし、自分は「編集者」、サービスアカウントのメールアドレスを「閲覧者」として共有します。
+4. GitHub リポジトリの Secrets に `GOOGLE_SERVICE_ACCOUNT_JSON` と `MONSTERS_SHEET_ID` を登録すると、GitHub Actions により最新データが取り込まれます。
 
 ローカルで手動テストしたいときは以下のコマンドが使えます。
 
@@ -131,9 +131,9 @@ npm run d1:init:remote
 
   共有データの有効期限は `monst/` リポジトリ側で定義されています。期限切れデータは取得時に `404` として扱われます。
 
-- **定期クリーンアップ**:
+- **クリーンアップ**:
 
-  GitHub Actions ワークフロー（`.github/workflows/cleanup-shares.yml`）で期限切れレコードを物理削除します。GitHub Actions 画面から手動実行も可能です。
+  GitHub Actions により期限切れレコードが物理削除されます。
 
 手動で期限切れ共有データを削除したいときは、以下のコマンドを使用します。
 
@@ -152,6 +152,12 @@ npm run d1:cleanup-shares:remote
 ```bash
 docker compose down
 ```
+
+## 定期実行
+
+定期実行は Cloudflare Workers（`monst-db-admin`）に任せていて、スケジュールに合わせて自動で GitHub Actions を起動しています。
+
+Worker 側のシークレットには `GITHUB_TOKEN`（`Actions: Read and write` の Fine-grained PAT）を入れています。
 
 ## ライセンス
 
