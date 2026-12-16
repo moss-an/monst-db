@@ -15,17 +15,13 @@ interface ServiceAccountKey {
 }
 
 function parseArgs(argv: string[]): CliOptions {
-  let sheetUrlOrId =
-    process.env.MONSTERS_SHEET_ID || process.env.SHEET_CSV_URL || "";
-  let range = process.env.SHEET_RANGE || "A:K";
+  let sheetUrlOrId = process.env.MONSTERS_SHEET_ID || "";
+  let range = process.env.MONSTERS_SHEET_RANGE || "monsters!A:K";
   let outPath = path.resolve("sql/monsters.csv");
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (
-      (arg === "--sheet" || arg === "-s" || arg === "--url" || arg === "-u") &&
-      argv[i + 1]
-    ) {
+    if ((arg === "--sheet" || arg === "-s") && argv[i + 1]) {
       sheetUrlOrId = argv[++i];
     } else if ((arg === "--range" || arg === "-r") && argv[i + 1]) {
       range = argv[++i];
@@ -41,7 +37,7 @@ function extractSpreadsheetId(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) {
     throw new Error(
-      "MONSTERS_SHEET_ID（または SHEET_CSV_URL / --sheet）が指定されていません。",
+      "MONSTERS_SHEET_ID（または --sheet）が指定されていません。",
     );
   }
   const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
