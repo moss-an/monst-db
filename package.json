@@ -12,7 +12,8 @@
     "csv:to-sql": "node --experimental-strip-types scripts/csv-to-sql.ts",
     "sheet:to-sql": "npm run sheet:fetch && npm run csv:to-sql",
     "d1:apply-csv:local": "npm run csv:to-sql && wrangler d1 execute monst-db --local --file=./sql/from-csv.sql",
-    "d1:apply-csv:remote": "npm run csv:to-sql && wrangler d1 execute monst-db --remote --file=./sql/from-csv.sql"
+    "d1:apply-csv:remote": "npm run csv:to-sql && wrangler d1 execute monst-db --remote --file=./sql/from-csv.sql",
+    "events:build-json": "node --experimental-strip-types scripts/build-events-json.ts --out ./tmp/events.json"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

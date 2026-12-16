@@ -1,4 +1,5 @@
 import { cleanupSharesJob } from "./jobs/cleanup-shares.js";
+import { syncEventsJob } from "./jobs/sync-events.js";
 import { syncMonstersJob } from "./jobs/sync-monsters.js";
 import type {
   CronJob,
@@ -7,7 +8,11 @@ import type {
   ScheduledController,
 } from "./types.js";
 
-const jobs: readonly CronJob[] = [syncMonstersJob, cleanupSharesJob];
+const jobs: readonly CronJob[] = [
+  syncMonstersJob,
+  cleanupSharesJob,
+  syncEventsJob,
+];
 
 export default {
   async scheduled(

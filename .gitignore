@@ -5,3 +5,4 @@ node_modules/
 .env.*.local
 sql/from-csv.sql
 sql/monsters.csv
+tmp/events.json
