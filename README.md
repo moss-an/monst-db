@@ -177,6 +177,8 @@ docker compose down
 
 Worker 側のシークレットには `GITHUB_TOKEN`（`Actions: Read and write` の Fine-grained PAT）を入れています。
 
+`wrangler.jsonc` や `worker/` 配下のスケジュール・ジョブを変更した際は、Dev Container のターミナルから `npx wrangler deploy` を実行して反映してください。
+
 ## ライセンス
 
 本プロジェクトのライセンスについては `LICENSE` ファイルをご確認ください。
