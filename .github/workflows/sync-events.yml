@@ -45,4 +45,4 @@ jobs:
           EVENTS_KV_KEY: ${{ vars.EVENTS_KV_KEY }}
         run: |
           KEY_NAME="${EVENTS_KV_KEY:-monst_calendar_events}"
-          npx wrangler kv key put --namespace-id="$EVENTS_KV_NAMESPACE_ID" "$KEY_NAME" --path="./tmp/events.json"
+          npx wrangler kv key put --remote --namespace-id="$EVENTS_KV_NAMESPACE_ID" "$KEY_NAME" --path="./tmp/events.json"
