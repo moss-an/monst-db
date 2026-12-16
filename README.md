@@ -1,6 +1,6 @@
 # monst-db
 
-Cloudflare D1 上のDB（`monst-db`）を作成・初期化・データ投入するための管理用リポジトリです。
+Cloudflare D1 上の DB（`monst-db`）を作成・初期化・データ投入するための管理用リポジトリです。
 
 Docker 環境のみで `wrangler` コマンドを実行できます。
 
@@ -146,14 +146,13 @@ npm run d1:cleanup-shares:remote
 
 ## イベントカレンダー運用（`events` / KV）
 
-Google スプレッドシート（`events` シート）の有効なイベントデータを JSON 化し、GitHub Actions（`sync-events.yml`）経由で Cloudflare KV に書き込む構成です。配信用 API はフロントエンド側から KV を参照して提供します。
+Google スプレッドシートの有効なイベントデータを JSON 化し、GitHub Actions 経由で Cloudflare KV に書き込む構成です。配信用 API はフロントエンド側から KV を参照して提供します。
 
 ### 必要な設定と環境変数
 
 1. スプレッドシート（`events` シート）を「制限付き」にし、サービスアカウントのメールアドレスを「閲覧者」として共有します。
-2. GitHub リポジトリの **Secrets** に `EVENTS_SHEET_ID` を追加します（`GOOGLE_SERVICE_ACCOUNT_JSON`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` は既存のものを利用）。
+2. GitHub リポジトリの **Secrets** に `EVENTS_SHEET_ID` を追加します。
 3. GitHub リポジトリの **Variables** に `EVENTS_KV_NAMESPACE_ID` を設定します（キー名を変更したい場合のみ `EVENTS_KV_KEY` も設定。未設定時は `monst_calendar_events` を使用）。
-4. `wrangler.jsonc` の `triggers.crons` と `worker/jobs/sync-events.ts` に定期実行ジョブを追加しています（実行時刻を変更したい場合は両方を合わせて調整）。
 
 ### ローカルでの JSON 生成テスト
 
