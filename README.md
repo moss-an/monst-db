@@ -1,8 +1,6 @@
 # monst-db
 
-Cloudflare D1 上のデータベース `monst-db` の構築および、関連データの同期を管理するリポジトリです。
-
-VS Code の Dev Containers と Docker 環境での利用を前提としています。
+Cloudflare D1 上のデータベース `monst-db` の構築および、関連データの定期同期・クリーンアップを管理するリポジトリです。 VS Code の Dev Containers と Docker 環境での利用を前提としています。
 
 ## 1. 環境変数・Secrets 一覧
 
@@ -19,6 +17,8 @@ VS Code の Dev Containers と Docker 環境での利用を前提としていま
 
 | 種別     | 変数名                        | 用途                                                        |
 | -------- | ----------------------------- | ----------------------------------------------------------- |
+| Secret   | `CLOUDFLARE_API_TOKEN`        | GitHub Actions からの Cloudflare 認証用トークン             |
+| Secret   | `CLOUDFLARE_ACCOUNT_ID`       | GitHub Actions からの Cloudflare アカウント識別用 ID        |
 | Secret   | `GOOGLE_SERVICE_ACCOUNT_JSON` | Google Sheets API 認証用のサービスアカウント鍵 JSON         |
 | Secret   | `MONSTERS_SHEET_ID`           | モンスターデータ用スプレッドシート ID                       |
 | Secret   | `EVENTS_SHEET_ID`             | イベントデータ用スプレッドシート ID                         |
@@ -169,7 +169,7 @@ Google スプレッドシートの有効なイベントデータを JSON 化し�
 
 #### 事前準備
 
-1. スプレッドシートのアクセス権を「制限付き」にし、サービスアカウントのメールアドレスを「閲覧者」として共有します。
+1. 対象シート `events` のアクセス権を「制限付き」にし、サービスアカウントのメールアドレスを「閲覧者」として共有します。
 2. GitHub Secrets に `EVENTS_SHEET_ID` を登録します。
 3. GitHub Variables に `EVENTS_KV_NAMESPACE_ID` を登録します。必要に応じて `EVENTS_KV_KEY` も設定してください。
 
