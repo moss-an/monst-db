@@ -1,37 +1,61 @@
 # monst-db
 
-Cloudflare D1 上の DB（`monst-db`）を作成・初期化・データ投入するための管理用リポジトリです。
+Cloudflare D1 上のデータベース `monst-db` の構築および、関連データの同期を管理するリポジトリです。
 
-Docker 環境のみで `wrangler` コマンドを実行できます。
+VS Code の Dev Containers と Docker 環境での利用を前提としています。
 
-本手順は、VS Code の Dev Containers を利用している前提で記載しています。
+## 1. 環境変数・Secrets 一覧
 
-## セットアップ手順
+各環境で設定が必要な変数・シークレットの一覧です。
 
-### 1. 環境変数（`.env`）の作成
+### ローカル環境（`.env`）
 
-`.env.example` をコピーして `.env` を作成し、Cloudflare の API トークンとアカウント ID を設定します。
+| 変数名                  | 用途                     | 取得元・備考                                                    |
+| ----------------------- | ------------------------ | --------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | Wrangler 認証用トークン  | Cloudflare ダッシュボードで発行（Account > D1 > Edit 権限など） |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare アカウント ID | Cloudflare ダッシュボードで確認                                 |
+
+### GitHub リポジトリ（Secrets / Variables）
+
+| 種別     | 変数名                        | 用途                                                        |
+| -------- | ----------------------------- | ----------------------------------------------------------- |
+| Secret   | `GOOGLE_SERVICE_ACCOUNT_JSON` | Google Sheets API 認証用のサービスアカウント鍵 JSON         |
+| Secret   | `MONSTERS_SHEET_ID`           | モンスターデータ用スプレッドシート ID                       |
+| Secret   | `EVENTS_SHEET_ID`             | イベントデータ用スプレッドシート ID                         |
+| Variable | `EVENTS_KV_NAMESPACE_ID`      | イベント JSON を書き込む Cloudflare KV の Namespace ID      |
+| Variable | `EVENTS_KV_KEY`               | KV の保存キー名（任意。未設定時は `monst_calendar_events`） |
+
+### Cloudflare Workers（`monst-db-admin`）
+
+| 種別   | 変数名         | 用途                                                                                   |
+| ------ | -------------- | -------------------------------------------------------------------------------------- |
+| Secret | `GITHUB_TOKEN` | GitHub Actions 起動用トークン（Actions の Read and write 権限を持つ Fine-grained PAT） |
+
+## 2. 初期セットアップ
+
+### 1. 環境変数の作成
+
+`.env.example` をコピーして `.env` を作成し、前項の値を設定します。
 
 ```bash
 cp .env.example .env
 ```
 
-- `CLOUDFLARE_API_TOKEN`: Cloudflare ダッシュボードで発行した API トークン（権限: `Account > D1 > Edit` など）
-- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare ダッシュボードで確認できるアカウント ID
+### 2. コンテナの起動と認証確認
 
-※ `.env` は `.gitignore` 対象のため Git にはコミットされません。
-
-### 2. Docker コンテナのビルド＆起動
-
-ホスト側（WSL 等）でコンテナをビルド・起動し、コンテナを開きます。
+ホスト側のターミナルでコンテナをビルド・起動します。
 
 ```bash
 docker compose up -d --build
 ```
 
-※ 起動後に `.env` を編集した場合は `docker compose up -d --force-recreate` などで環境変数を再反映してください。
+起動後に `.env` を編集した場合は、以下のコマンドで環境変数を再反映します。
 
-コンテナ内ターミナルで認証が通っているか確認します。
+```bash
+docker compose up -d --force-recreate
+```
+
+コンテナ内のターミナルを開き、Cloudflare の認証状態を確認します。
 
 ```bash
 npx wrangler whoami
@@ -39,145 +63,149 @@ npx wrangler whoami
 
 ### 3. D1 データベースの作成
 
-コンテナ内ターミナルで D1 データベース `monst-db` を作成します。
+コンテナ内でデータベースを作成します。対話プロンプトではローカル開発時のリモート接続を `N` にすることを推奨します。
 
 ```bash
 npx wrangler d1 create monst-db
 ```
 
-対話プロンプトでは、バインディング名の指定や設定ファイルへの自動追記を聞かれます（ローカル開発でリモート接続にするかは基本 `N` 推奨）。 コマンド出力に表示される `database_id` が `wrangler.jsonc` に反映されているか確認します。
+出力された `database_id` が `wrangler.jsonc` に反映されていることを確認してください。
 
-### 4. テーブル作成・サンプルデータ投入
+### 4. テーブル作成とサンプルデータ投入
 
-コンテナ内ターミナルで、まずはローカル環境で動作確認し、問題なければリモート（本番 D1）へ反映します。
+先にローカル環境で動作確認し、問題なければリモートへ反映します。リモート実行時に確認プロンプトが出た場合は `Y` を入力します。
 
 ```bash
-# ローカル D1 にテーブル一括作成・サンプル投入
+# ローカル D1
 npm run d1:init:local
 npm run d1:seed:local
 
-# リモート D1 にテーブル一括作成・サンプル投入
+# リモート D1
 npm run d1:init:remote
 npm run d1:seed:remote
 ```
 
-※ `remote` 実行時は確認プロンプト（`Y/n`）が表示される場合があるため、`Y` を入力して進めます。
+## 3. 機能別運用ガイド
 
-## モンスターデータ運用（`monsters`）
+### 共通準備：Google サービスアカウントの作成
 
-### Google スプレッドシート連携（GitHub Actions）
+モンスター同期とイベント同期で共通して使用します。
 
-Google スプレッドシートにデータを書いておけば、GitHub Actions から取り込んで SQL 化・DB 反映できます。
+1. Google Cloud コンソールでプロジェクトを選択または作成し、Google Sheets API を有効化します。
+2. 「IAM と管理」＞「サービスアカウント」からサービスアカウントを作成し、JSON 鍵を発行します。特別な IAM ロールは不要です。
+3. 発行した JSON の内容を GitHub Secrets の `GOOGLE_SERVICE_ACCOUNT_JSON` に登録します。
 
-1. Google Cloud コンソール（`https://console.cloud.google.com/`）でプロジェクトを選択/作成し、**Google Sheets API** を有効化します。
-2. 「IAM と管理」＞「サービスアカウント」からサービスアカウントを作成し、JSON 鍵を発行します（特別な IAM ロールは不要です）。
-3. スプレッドシート（`id,name,sub_label,base_hp,base_atk,base_spd,battle_type,max_lv,shot_skill,assist_skill,updated_at` の列構成）は「制限付き」にし、自分は「編集者」、サービスアカウントのメールアドレスを「閲覧者」として共有します。
-4. GitHub リポジトリの Secrets に `GOOGLE_SERVICE_ACCOUNT_JSON` と `MONSTERS_SHEET_ID` を登録すると、GitHub Actions により最新データが取り込まれます。
+---
 
-ローカルで手動テストしたいときは以下のコマンドが使えます。
+### 機能 A：モンスターデータ同期（`monsters`）
+
+#### 概要
+
+Google スプレッドシートのデータを取得して SQL 化し、D1 の `monsters` テーブルへ反映します。
+
+#### 事前準備
+
+1. スプレッドシートのアクセス権を「制限付き」にし、自分は「編集者」、サービスアカウントのメールアドレスを「閲覧者」として共有します。
+2. シートの列構成を `id,name,sub_label,base_hp,base_atk,base_spd,battle_type,max_lv,shot_skill,assist_skill,updated_at` に揃えます。
+3. GitHub Secrets に `MONSTERS_SHEET_ID` を登録します。
+
+#### 手動実行・メンテナンスコマンド
 
 ```bash
+# ローカルでの取得・反映テスト
 GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}' MONSTERS_SHEET_ID="your_spreadsheet_id" npm run sheet:to-sql
 npm run d1:apply-csv:local
-```
 
-※ `sql/monsters.csv` と `sql/from-csv.sql` は `.gitignore` 対象のため Git にはコミットされません。
-
-### データ確認・行削除（remote）
-
-データ確認の例:
-
-```bash
+# リモート D1 のデータ検索
 npx wrangler d1 execute monst-db --remote --command="SELECT * FROM monsters WHERE name LIKE '%ルシ%';"
-```
 
-リモート D1 の行を削除する例（`INSERT OR REPLACE` 運用ではシート側の行を削除しても D1 の行は残るため、不要レコードは明示的に削除します）:
-
-```bash
-# 指定した id の行を削除
+# リモート D1 の不要レコード削除（INSERT OR REPLACE 運用では削除行が自動消去されないため手動で実行）
 npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE id = 1;"
-
-# 複数 id をまとめて削除
-npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE id IN (1, 2, 3);"
-
-# 条件を指定して削除（例: 特定の name に一致する行）
-npx wrangler d1 execute monst-db --remote --command="DELETE FROM monsters WHERE name = 'テストモンスター';"
 ```
 
-※ `WHERE` 句を付けずに `DELETE FROM monsters;` を実行すると全行削除になるため注意してください。削除後は `SELECT` で対象行が消えていることを確認します。
+#### スキーマ変更時の再作成
 
-### スキーマ変更時のテーブル削除・再作成
-
-`schema.sql` の列構成を変更した場合は、既存テーブルを削除してから `d1:init` を再実行します。
+`schema.sql` の列構成を変更した場合は、既存テーブルを削除してから再作成します。実行前にスプレッドシート側に最新データがあることを確認してください。
 
 ```bash
-# ローカル D1 のテーブル削除・再作成
+# ローカル D1
 npx wrangler d1 execute monst-db --local --command="DROP TABLE IF EXISTS monsters;"
 npm run d1:init:local
 
-# リモート D1 のテーブル削除・再作成
+# リモート D1
 npx wrangler d1 execute monst-db --remote --command="DROP TABLE IF EXISTS monsters;"
 npm run d1:init:remote
 ```
 
-※ `DROP TABLE` を実行すると対象テーブル内のデータはすべて削除されるため、実行前にスプレッドシート側に最新データがあることを確認してください。
+---
 
-## 共有URL機能（`shares`）
+### 機能 B：共有 URL クリーンアップ（`shares`）
 
-各ツールの共有条件データを保存する `shares` テーブルの管理手順です。
+#### 概要
 
-- **有効期限とアクセス時の扱い**:
+各ツールの共有条件データを保存する `shares` テーブルから、有効期限切れのレコードを物理削除します。有効期限は `monst/` リポジトリ側で定義されており、期限切れデータは取得時に `404` として扱われます。
 
-  共有データの有効期限は `monst/` リポジトリ側で定義されています。期限切れデータは取得時に `404` として扱われます。
+#### 事前準備
 
-- **クリーンアップ**:
+追加の外部連携設定は不要です。
 
-  GitHub Actions により期限切れレコードが物理削除されます。
-
-手動で期限切れ共有データを削除したいときは、以下のコマンドを使用します。
+#### 手動実行コマンド
 
 ```bash
-# ローカル D1 の期限切れ共有データを削除
+# ローカル D1 の期限切れデータ削除
 npm run d1:cleanup-shares:local
 
-# リモート D1 の期限切れ共有データを削除
+# リモート D1 の期限切れデータ削除
 npm run d1:cleanup-shares:remote
 ```
 
-## イベントカレンダー運用（`events` / KV）
+---
 
-Google スプレッドシートの有効なイベントデータを JSON 化し、GitHub Actions 経由で Cloudflare KV に書き込む構成です。配信用 API はフロントエンド側から KV を参照して提供します。
+### 機能 C：イベントカレンダー同期（`events` / KV）
 
-### 必要な設定と環境変数
+#### 概要
 
-1. スプレッドシート（`events` シート）を「制限付き」にし、サービスアカウントのメールアドレスを「閲覧者」として共有します。
-2. GitHub リポジトリの **Secrets** に `EVENTS_SHEET_ID` を追加します。
-3. GitHub リポジトリの **Variables** に `EVENTS_KV_NAMESPACE_ID` を設定します（キー名を変更したい場合のみ `EVENTS_KV_KEY` も設定。未設定時は `monst_calendar_events` を使用）。
+Google スプレッドシートの有効なイベントデータを JSON 化し、Cloudflare KV に書き込みます。配信用 API はフロントエンド側からこの KV を参照します。
 
-### ローカルでの JSON 生成テスト
+#### 事前準備
+
+1. スプレッドシートのアクセス権を「制限付き」にし、サービスアカウントのメールアドレスを「閲覧者」として共有します。
+2. GitHub Secrets に `EVENTS_SHEET_ID` を登録します。
+3. GitHub Variables に `EVENTS_KV_NAMESPACE_ID` を登録します。必要に応じて `EVENTS_KV_KEY` も設定してください。
+
+#### 手動実行コマンド
 
 ```bash
+# ローカルでの JSON 生成テスト（tmp/events.json に出力）
 GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}' EVENTS_SHEET_ID="your_spreadsheet_id" npm run events:build-json
 ```
 
-※ `tmp/events.json` は一時出力のため Git にはコミットしないようにしてください（`.gitignore` に追加済）。
+## 4. 定期実行と日常操作
 
-## コンテナの停止
+### Cloudflare Workers による定期実行
 
-ホスト側ターミナルで実行します。
+定期実行は Cloudflare Workers の `monst-db-admin` がスケジュールに従って GitHub Actions ワークフローを起動することで実現しています。
+
+| 機能                    | 起動されるワークフロー                 | Worker ジョブ                   |
+| ----------------------- | -------------------------------------- | ------------------------------- |
+| モンスターデータ同期    | `.github/workflows/sync-monsters.yml`  | `worker/jobs/sync-monsters.ts`  |
+| 共有 URL クリーンアップ | `.github/workflows/cleanup-shares.yml` | `worker/jobs/cleanup-shares.ts` |
+| イベントカレンダー同期  | `.github/workflows/sync-events.yml`    | `worker/jobs/sync-events.ts`    |
+
+`wrangler.jsonc` や `worker/` 配下のスケジュール・ジョブを変更した場合は、コンテナ内でデプロイを実行します。
+
+```bash
+npx wrangler deploy
+```
+
+### コンテナの停止
+
+作業終了後、ホスト側のターミナルでコンテナを停止します。
 
 ```bash
 docker compose down
 ```
 
-## 定期実行
-
-定期実行は Cloudflare Workers（`monst-db-admin`）に任せていて、スケジュールに合わせて自動で GitHub Actions を起動しています。
-
-Worker 側のシークレットには `GITHUB_TOKEN`（`Actions: Read and write` の Fine-grained PAT）を入れています。
-
-`wrangler.jsonc` や `worker/` 配下のスケジュール・ジョブを変更した際は、Dev Container のターミナルから `npx wrangler deploy` を実行して反映してください。
-
 ## ライセンス
 
-本プロジェクトのライセンスについては `LICENSE` ファイルをご確認ください。
+ライセンスの詳細は `LICENSE` ファイルをご確認ください。
