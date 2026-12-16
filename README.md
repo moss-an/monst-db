@@ -108,7 +108,7 @@ Google スプレッドシートのデータを取得して SQL 化し、D1 の `
 #### 事前準備
 
 1. スプレッドシートのアクセス権を「制限付き」にし、自分は「編集者」、サービスアカウントのメールアドレスを「閲覧者」として共有します。
-2. シートの列構成を `id,name,sub_label,base_hp,base_atk,base_spd,battle_type,max_lv,shot_skill,assist_skill,updated_at` に揃えます。
+2. シート `monsters` の列構成を `samples/monsters-sheet-sample.csv` に揃えます（1行目はラベル行）。
 3. GitHub Secrets に `MONSTERS_SHEET_ID` を登録します。
 
 #### 手動実行・メンテナンスコマンド
@@ -172,8 +172,9 @@ Google スプレッドシートの有効なイベントデータを JSON 化し�
 #### 事前準備
 
 1. スプレッドシートのアクセス権を「制限付き」にし、サービスアカウントのメールアドレスを「閲覧者」として共有します。
-2. GitHub Secrets に `EVENTS_SHEET_ID` を登録します。
-3. GitHub Variables に `EVENTS_KV_NAMESPACE_ID` を登録します。必要に応じて `EVENTS_KV_KEY` も設定してください。
+2. シート `events` の列構成を `samples/events-sheet-sample.csv` に揃えます（1行目はラベル行）。
+3. GitHub Secrets に `EVENTS_SHEET_ID` を登録します。
+4. GitHub Variables に `EVENTS_KV_NAMESPACE_ID` を登録します。必要に応じて `EVENTS_KV_KEY` も設定してください。
 
 #### 手動実行コマンド
 

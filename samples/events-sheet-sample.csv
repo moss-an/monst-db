@@ -1,0 +1,4 @@
+id,title,category,start_at,end_at,source_url,enabled,note
+evt-20260101-gacha,超・獣神祭,gacha,2026-01-01T00:00:00+09:00,2026-01-04T11:59:59+09:00,https://www.monster-strike.com/news/hoge.html,TRUE,新限定キャラクター登場
+,轟絶クエスト降臨,quest,2026-01-02T19:00:00+09:00,2026-01-02T21:00:00+09:00,https://www.monster-strike.com/news/fuga.html,TRUE,id空欄時はタイトル・開始日時・URLから自動ハッシュ生成
+evt-20260105-camp,ログインキャンペーン,campaign,2026-01-05T04:00:00+09:00,2026-01-12T03:59:59+09:00,,FALSE,enabled=FALSE の行はJSON出力対象外
