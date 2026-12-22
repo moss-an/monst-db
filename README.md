@@ -4,7 +4,7 @@ Cloudflare D1 上のデータベース `monst-db` の構築および、関連デ
 
 VS Code の Dev Containers と Docker 環境での利用を前提としています。
 
-## 1. 環境変数・Secrets 一覧
+## 環境変数・Secrets 一覧
 
 各環境で設定が必要な変数・シークレットの一覧です。
 
@@ -33,7 +33,7 @@ VS Code の Dev Containers と Docker 環境での利用を前提としていま
 | ------ | -------------- | -------------------------------------------------------------------------------------- |
 | Secret | `GITHUB_TOKEN` | GitHub Actions 起動用トークン（Actions の Read and write 権限を持つ Fine-grained PAT） |
 
-## 2. 初期セットアップ
+## 初期セットアップ
 
 ### 環境変数の作成
 
@@ -81,7 +81,7 @@ npm run d1:init:remote
 npm run d1:seed:remote
 ```
 
-## 3. 機能別運用ガイド
+## 機能別運用ガイド
 
 ### 共通準備：Google サービスアカウントの作成
 
@@ -169,7 +169,7 @@ Google スプレッドシートの有効なイベントデータを JSON 化し�
 GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}' EVENTS_SHEET_ID="your_spreadsheet_id" npm run events:build-json
 ```
 
-## 4. 定期実行
+## 定期実行
 
 定期実行は Cloudflare Workers の `monst-db-admin` がスケジュールに従って GitHub Actions ワークフローを起動することで実現しています。
 
