@@ -99,7 +99,7 @@ npm run d1:seed:remote
 
 ---
 
-### 機能 A：モンスターデータ同期（`monsters`）
+### モンスターデータ同期（`monsters`）
 
 #### 概要
 
@@ -141,7 +141,7 @@ npm run d1:init:remote
 
 ---
 
-### 機能 B：共有 URL クリーンアップ（`shares`）
+### 共有 URL クリーンアップ（`shares`）
 
 #### 概要
 
@@ -163,7 +163,7 @@ npm run d1:cleanup-shares:remote
 
 ---
 
-### 機能 C：イベントカレンダー同期（`events` / KV）
+### イベントカレンダー同期（`events` / KV）
 
 #### 概要
 
