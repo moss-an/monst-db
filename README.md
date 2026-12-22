@@ -4,7 +4,7 @@ Cloudflare D1 上のデータベース `monst-db` の構築および、関連デ
 
 VS Code の Dev Containers と Docker 環境での利用を前提としています。
 
-## 1. 環境変数・Secrets 一覧
+## 環境変数・Secrets 一覧
 
 各環境で設定が必要な変数・シークレットの一覧です。
 
@@ -33,9 +33,9 @@ VS Code の Dev Containers と Docker 環境での利用を前提としていま
 | ------ | -------------- | -------------------------------------------------------------------------------------- |
 | Secret | `GITHUB_TOKEN` | GitHub Actions 起動用トークン（Actions の Read and write 権限を持つ Fine-grained PAT） |
 
-## 2. 初期セットアップ
+## 初期セットアップ
 
-### 1. 環境変数の作成
+### 環境変数の作成
 
 `.env.example` をコピーして `.env` を作成し、前項の値を設定します。
 
@@ -43,18 +43,12 @@ VS Code の Dev Containers と Docker 環境での利用を前提としていま
 cp .env.example .env
 ```
 
-### 2. コンテナの起動と認証確認
+### コンテナの起動と認証確認
 
 ホスト側のターミナルでコンテナをビルド・起動します。
 
 ```bash
 docker compose up -d --build
-```
-
-起動後に `.env` を編集した場合は、以下のコマンドで環境変数を再反映します。
-
-```bash
-docker compose up -d --force-recreate
 ```
 
 コンテナ内のターミナルを開き、Cloudflare の認証状態を確認します。
@@ -63,9 +57,9 @@ docker compose up -d --force-recreate
 npx wrangler whoami
 ```
 
-### 3. D1 データベースの作成
+### D1 データベースの作成
 
-コンテナ内でデータベースを作成します。対話プロンプトではローカル開発時のリモート接続を `N` にすることを推奨します。
+コンテナ内でデータベースを作成します。
 
 ```bash
 npx wrangler d1 create monst-db
@@ -73,9 +67,9 @@ npx wrangler d1 create monst-db
 
 出力された `database_id` が `wrangler.jsonc` に反映されていることを確認してください。
 
-### 4. テーブル作成とサンプルデータ投入
+### テーブル作成とサンプルデータ投入
 
-先にローカル環境で動作確認し、問題なければリモートへ反映します。リモート実行時に確認プロンプトが出た場合は `Y` を入力します。
+先にローカル環境で動作確認し、問題なければリモートへ反映します。
 
 ```bash
 # ローカル D1
@@ -87,19 +81,15 @@ npm run d1:init:remote
 npm run d1:seed:remote
 ```
 
-## 3. 機能別運用ガイド
+## 機能別運用ガイド
 
 ### 共通準備：Google サービスアカウントの作成
-
-モンスター同期とイベント同期で共通して使用します。
 
 1. Google Cloud コンソールでプロジェクトを選択または作成し、Google Sheets API を有効化します。
 2. 「IAM と管理」＞「サービスアカウント」からサービスアカウントを作成し、JSON 鍵を発行します。特別な IAM ロールは不要です。
 3. 発行した JSON の内容を GitHub Secrets の `GOOGLE_SERVICE_ACCOUNT_JSON` に登録します。
 
----
-
-### 機能 A：モンスターデータ同期（`monsters`）
+### モンスターデータ同期（`monsters`）
 
 #### 概要
 
@@ -139,9 +129,7 @@ npx wrangler d1 execute monst-db --remote --command="DROP TABLE IF EXISTS monste
 npm run d1:init:remote
 ```
 
----
-
-### 機能 B：共有 URL クリーンアップ（`shares`）
+### 共有 URL クリーンアップ（`shares`）
 
 #### 概要
 
@@ -161,13 +149,11 @@ npm run d1:cleanup-shares:local
 npm run d1:cleanup-shares:remote
 ```
 
----
-
-### 機能 C：イベントカレンダー同期（`events` / KV）
+### イベントカレンダー同期（`events` / KV）
 
 #### 概要
 
-Google スプレッドシートの有効なイベントデータを JSON 化し、Cloudflare KV に書き込みます。配信用 API はフロントエンド側からこの KV を参照します。
+Google スプレッドシートの有効なイベントデータを JSON 化し、Cloudflare KV に書き込みます。
 
 #### 事前準備
 
@@ -183,9 +169,7 @@ Google スプレッドシートの有効なイベントデータを JSON 化し�
 GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}' EVENTS_SHEET_ID="your_spreadsheet_id" npm run events:build-json
 ```
 
-## 4. 定期実行と日常操作
-
-### Cloudflare Workers による定期実行
+## 定期実行
 
 定期実行は Cloudflare Workers の `monst-db-admin` がスケジュールに従って GitHub Actions ワークフローを起動することで実現しています。
 
@@ -195,18 +179,10 @@ GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}' EVENTS_SHEET_ID="yo
 | 共有 URL クリーンアップ | `.github/workflows/cleanup-shares.yml` | `worker/jobs/cleanup-shares.ts` |
 | イベントカレンダー同期  | `.github/workflows/sync-events.yml`    | `worker/jobs/sync-events.ts`    |
 
-`wrangler.jsonc` や `worker/` 配下のスケジュール・ジョブを変更した場合は、コンテナ内でデプロイを実行します。
+`wrangler.jsonc` や `worker/` 配下のスケジュール・ジョブを変更した場合などは、コンテナ内でデプロイを実行します。
 
 ```bash
 npx wrangler deploy
-```
-
-### コンテナの停止
-
-作業終了後、ホスト側のターミナルでコンテナを停止します。
-
-```bash
-docker compose down
 ```
 
 ## ライセンス
