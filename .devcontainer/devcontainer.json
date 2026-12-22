@@ -1,0 +1,12 @@
+{
+  "name": "Monst DB Dev Environment",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "wrangler",
+  "workspaceFolder": "/workspace",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  },
+  "postCreateCommand": "npm install"
+}
