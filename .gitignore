@@ -1,8 +1,8 @@
 node_modules/
 .wrangler/
+tmp/
 .env
 .env.local
 .env.*.local
 sql/from-csv.sql
 sql/monsters.csv
-tmp/events.json
