@@ -16,6 +16,5 @@ export interface ExecutionContext {
 }
 
 export interface CronJob {
-  readonly cron: string;
   run(env: Env): Promise<void>;
 }
