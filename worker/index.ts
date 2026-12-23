@@ -16,11 +16,10 @@ function shouldRunJob(job: CronJob, controller: ScheduledController): boolean {
   switch (job) {
     case syncMonstersJob:
       return utcHour === 6 || utcHour === 18;
+    case cleanupSharesJob:
+      return utcDay === 1 && utcHour === 16;
     case syncEventsJob:
       return utcHour === 17;
-    case cleanupSharesJob:
-      // 毎月1日の 18:00 (UTC) に実行
-      return utcDay === 1 && utcHour === 18;
     default:
       return false;
   }
