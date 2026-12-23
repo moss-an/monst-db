@@ -1,6 +1,7 @@
 {
   "name": "monst-db",
   "private": true,
+  "type": "module",
   "scripts": {
     "d1:init:local": "wrangler d1 execute monst-db --local --file=./sql/schema.sql",
     "d1:seed:local": "wrangler d1 execute monst-db --local --file=./sql/seed-sample.sql",
