@@ -43,15 +43,9 @@ VS Code の Dev Containers と Docker 環境での利用を前提としていま
 cp .env.example .env
 ```
 
-### コンテナの起動と認証確認
+### コンテナからの認証確認
 
-ホスト側のターミナルでコンテナをビルド・起動します。
-
-```bash
-docker compose up -d --build
-```
-
-コンテナ内のターミナルを開き、Cloudflare の認証状態を確認します。
+Dev Containers の機能でコンテナ内のターミナルを開き、Cloudflare の認証状態を確認します。
 
 ```bash
 npx wrangler whoami
@@ -59,7 +53,7 @@ npx wrangler whoami
 
 ### D1 データベースの作成
 
-コンテナ内でデータベースを作成します。
+リモートにデータベースを作成します。
 
 ```bash
 npx wrangler d1 create monst-db
@@ -179,7 +173,7 @@ GOOGLE_SERVICE_ACCOUNT_JSON='{"type":"service_account",...}' EVENTS_SHEET_ID="yo
 | 共有 URL クリーンアップ | `.github/workflows/cleanup-shares.yml` | `worker/jobs/cleanup-shares.ts` |
 | イベントカレンダー同期  | `.github/workflows/sync-events.yml`    | `worker/jobs/sync-events.ts`    |
 
-`wrangler.jsonc` や `worker/` 配下のスケジュール・ジョブを変更した場合などは、コンテナ内でデプロイを実行します。
+`wrangler.jsonc` や `worker/` 配下のスケジュール・ジョブを変更した場合などは、デプロイを実行します。
 
 ```bash
 npx wrangler deploy
